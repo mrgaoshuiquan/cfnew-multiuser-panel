@@ -168,7 +168,7 @@ export function accountPage(user, origin) {
   const last = user.lastLogin ? new Date(user.lastLogin).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '本次是首次登录';
   const initial = esc([...user.name][0] || '?').toUpperCase();
   const subUrl = origin + '/' + user.uuid + '/sub';
-  return head('我的账号') + `<body class="auth"><div class="fall">${graphic}</div><div class="bg" id="bg"></div><div class="veil"></div><header class="brandbar"><img src="${LOGO}" alt="">${esc(NAME)}</header>
+  return head('账号管理') + `<body class="auth"><div class="fall">${graphic}</div><div class="bg" id="bg"></div><div class="veil"></div><header class="brandbar"><img src="${LOGO}" alt="">${esc(NAME)}</header>
 <main class="center"><div class="glass wide">
 <div class="me"><span class="av" aria-hidden="true">${initial}</span><div><h1>${esc(user.name)}</h1><span class="dot">正常使用中</span></div></div>
 <div class="facts"><div><small>注册时间</small><b>${date(user.created)}</b></div><div><small>账号有效期</small><b>${esc(expire)}</b>${expireNote}</div><div><small>上次登录</small><b>${esc(last)}</b></div></div>
@@ -198,7 +198,7 @@ export function adminLoginPage() {
   });
 }
 
-export const userBar = '<div style="position:fixed;right:14px;bottom:14px;z-index:99999;font:13px Geist,-apple-system,\'PingFang SC\',\'Microsoft YaHei\',sans-serif;background:rgba(14,27,38,.92);color:#e8f0ef;border-radius:99px;padding:7px 16px;box-shadow:0 6px 20px rgba(0,0,0,.25)"><a href="/account" style="color:#e8f0ef;text-decoration:none;margin-right:14px">我的账号</a><a href="#" style="color:#e8f0ef;text-decoration:none" onclick="fetch(\'/auth/logout\',{method:\'POST\'}).then(()=>location.href=\'/login\');return false">退出登录</a></div>';
+export const userBar = '<div style="position:fixed;right:14px;bottom:14px;z-index:99999;font:13px Geist,-apple-system,\'PingFang SC\',\'Microsoft YaHei\',sans-serif;background:rgba(14,27,38,.92);color:#e8f0ef;border-radius:99px;padding:7px 16px;box-shadow:0 6px 20px rgba(0,0,0,.25)"><a href="/account" style="color:#e8f0ef;text-decoration:none;margin-right:14px">账号管理</a><a href="#" style="color:#e8f0ef;text-decoration:none" onclick="fetch(\'/auth/logout\',{method:\'POST\'}).then(()=>location.href=\'/login\');return false">退出登录</a></div>';
 
 export function adminPage(adminUuid) {
   return head('管理后台') + `<body><div class="wrap">
@@ -299,5 +299,5 @@ export function userChip(user) {
   const left = user.expire ? Math.ceil((user.expire - Date.now()) / 86400000) : 0;
   const info = user.expire ? '有效期至 ' + new Date(user.expire).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' }) + '（剩 ' + Math.max(left, 0) + ' 天）' : '长期有效';
   const initial = esc([...user.name][0] || '?').toUpperCase();
-  return `<div class="uchip"><span class="uav" aria-hidden="true">${initial}</span><span class="uinfo"><b title="${esc(user.name)}">${esc(user.name)}</b><small>${esc(info)}</small></span><a class="ubtn" href="/account">我的账号</a><button type="button" class="ubtn out" onclick="fetch('/auth/logout',{method:'POST'}).then(()=>location.href='/login')">退出登录</button></div>`;
+  return `<div class="uchip"><span class="uav" aria-hidden="true">${initial}</span><span class="uinfo"><b title="${esc(user.name)}">${esc(user.name)}</b><small>${esc(info)}</small></span><a class="ubtn" href="/account">账号管理</a><button type="button" class="ubtn out" onclick="fetch('/auth/logout',{method:'POST'}).then(()=>location.href='/login')">退出登录</button></div>`;
 }

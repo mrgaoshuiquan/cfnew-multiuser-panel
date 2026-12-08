@@ -189,7 +189,7 @@ export async function handleApp(request) {
     const response = await handlePanel(request);
     if (!(response.headers.get('content-type') || '').includes('text/html')) return response;
     let text = await response.text();
-    // 把“当前账号 / 我的账号 / 退出登录”放进页面顶部目录栏的右侧；页面结构变了找不到位置时，退回悬浮小条。
+    // 把“当前账号 / 账号管理 / 退出登录”放进页面顶部目录栏的右侧；页面结构变了找不到位置时，退回悬浮小条。
     const slot = /(<nav class="cp-tabs"[^>]*>\s*<div class="cp-tabs-inner">[\s\S]*?)(<\/div>\s*<\/nav>)/;
     text = text.replace('</head>', P.userChromeCss + '</head>');
     text = slot.test(text) ? text.replace(slot, (_m, a, b) => a + P.userChip(user) + b) : text.replace('</body>', P.userBar + '</body>');
