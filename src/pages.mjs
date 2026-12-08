@@ -1,86 +1,210 @@
 // 登录、注册、账号、管理后台页面。样式自带，跟随系统深浅色。
-// 想换 logo：直接替换 src/logo.svg 即可（或改成 logo.png 并修改下面 LOGO 的路径）。
+// 想换 logo：直接替换 src/logo.svg 即可。想改页面名称：改下面的 NAME。
 const LOGO = '/logo.svg';
+const NAME = '订阅面板';
 const esc = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 const css = `
-:root{--bg:#f6f7f9;--card:#fff;--fg:#14171c;--mut:#667085;--line:#e3e6eb;--pri:#2563eb;--prifg:#fff;--bad:#d92d20;--ok:#12805c;--warn:#b54708}
-@media(prefers-color-scheme:dark){:root{--bg:#0d0f13;--card:#161a20;--fg:#eef0f3;--mut:#98a2b3;--line:#262c36;--pri:#5b8def;--prifg:#0b1020;--bad:#f97066;--ok:#47c59a;--warn:#fdb022}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
-main{max-width:380px;margin:0 auto;padding:56px 16px}main.wide{max-width:1080px;padding:24px 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
-.brand{display:flex;align-items:center;gap:12px;margin:0 0 20px}.brand img{width:44px;height:44px;border-radius:10px;object-fit:contain}.brand h1{font-size:20px;margin:0}
-label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px}
-input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
-input:focus{outline:2px solid var(--pri);outline-offset:-1px}
-button,.btn{display:inline-block;padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer;text-decoration:none}
-button.pri,.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--prifg);width:100%;margin-top:20px;padding:11px}
-button.sm{padding:4px 9px;font-size:13px}button.bad{color:var(--bad)}button:disabled{opacity:.6}
-.msg{margin-top:14px;font-size:14px;min-height:20px;color:var(--bad)}.msg.ok{color:var(--ok)}
-.foot{text-align:center;margin-top:16px;font-size:14px;color:var(--mut)}a{color:var(--pri)}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--mut);font-weight:500;white-space:nowrap}
-.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;border:1px solid var(--line)}.tag.active{color:var(--ok)}.tag.banned{color:var(--bad)}.tag.expired{color:var(--warn)}
-.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 16px}.bar input{width:auto;min-width:200px}.grow{flex:1}
-.tabs button[aria-pressed=true]{background:var(--pri);color:var(--prifg);border-color:var(--pri)}
-.scroll{overflow-x:auto}code{font:12px ui-monospace,Menlo,Consolas,monospace;word-break:break-all}.actions{display:flex;gap:6px;flex-wrap:wrap}
+@font-face{font-family:Geist;src:url(/fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(/fonts/geist-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--paper:#f3f5f4;--panel:#fff;--sunk:#eaeeec;--line:#d9e0dd;--ink:#0e1b26;--mut:#5b6a72;--accent:#0b7a75;--accent-ink:#fff;--accent-soft:#dff1ef;--bad:#bf3a2d;--bad-soft:#fbe9e6;--warn:#a96a0c;--warn-soft:#fbf0dc;--side:#0e1b26;--side-ink:#e8f0ef;--side-mut:#8fa5a8;--shadow:0 1px 2px rgba(14,27,38,.06),0 8px 24px rgba(14,27,38,.06)}
+@media(prefers-color-scheme:dark){:root{--paper:#0a1117;--panel:#111b23;--sunk:#0d151c;--line:#22313a;--ink:#e8f0f1;--mut:#8da1a9;--accent:#3cc4ba;--accent-ink:#04211f;--accent-soft:#10312f;--bad:#f07167;--bad-soft:#35191a;--warn:#e6b450;--warn-soft:#33270d;--side:#070d12;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 Geist,-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+code,.mono{font-family:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+
+/* ---- 登录 / 注册 ---- */
+.split{min-height:100vh;display:grid;grid-template-columns:minmax(320px,5fr) minmax(360px,6fr)}
+.side{position:relative;overflow:hidden;background:var(--side);color:var(--side-ink);padding:44px 48px;display:flex;flex-direction:column;justify-content:space-between}
+.side .logo{display:flex;align-items:center;gap:12px;font-weight:600;font-size:17px;letter-spacing:.01em;position:relative;z-index:1}
+.side .logo img{width:36px;height:36px;border-radius:9px;object-fit:contain;background:rgba(255,255,255,.06);padding:3px}
+.side h2{font-size:30px;line-height:1.3;font-weight:600;margin:0 0 12px;max-width:14em;position:relative;z-index:1;letter-spacing:-.01em}
+.side p{margin:0;color:var(--side-mut);max-width:24em;position:relative;z-index:1}
+.side svg{position:absolute;right:-60px;bottom:-40px;width:130%;max-width:760px;opacity:.9;pointer-events:none}
+.stage{display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.form{width:100%;max-width:360px}
+.form h1{font-size:26px;line-height:1.3;margin:0 0 6px;font-weight:650;letter-spacing:-.01em}
+.form .sub{color:var(--mut);margin:0 0 26px}
+.field{margin-bottom:16px}.field label{display:block;font-size:13.5px;font-weight:500;margin-bottom:6px}
+.field .hint{font-size:12.5px;color:var(--mut);margin-top:5px}
+.input{position:relative}
+input,select{width:100%;height:44px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;transition:border-color .15s,box-shadow .15s}
+input::placeholder{color:color-mix(in srgb,var(--mut) 65%,transparent)}
+input:hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
+input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.input input{padding-right:58px}
+.peek{position:absolute;right:6px;top:6px;height:32px;padding:0 10px;border:0;background:transparent;color:var(--mut);border-radius:7px;font-size:13px;cursor:pointer}.peek:hover{color:var(--ink);background:var(--sunk)}
+button{font:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 15px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:500;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--sunk)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.btn.primary:hover{filter:brightness(1.07);background:var(--accent)}
+.btn.danger{color:var(--bad)}.btn.danger.fill{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.block{width:100%;height:46px;font-size:15px;margin-top:8px}
+.btn.sm{height:30px;padding:0 10px;font-size:13px;border-radius:7px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.note{min-height:22px;margin-top:14px;font-size:14px;color:var(--bad)}.note.ok{color:var(--accent)}
+.alt{margin-top:22px;color:var(--mut);font-size:14px}
+@media(max-width:820px){.split{grid-template-columns:1fr;grid-template-rows:auto 1fr}.side{padding:22px 22px 24px;min-height:0}.side h2,.side p,.side svg{display:none}.stage{align-items:flex-start;padding-top:34px}}
+
+/* ---- 管理后台 ---- */
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 60px}
+.top{display:flex;align-items:center;gap:12px;height:68px}
+.top .logo{display:flex;align-items:center;gap:11px;font-weight:650;font-size:17px}.top .logo img{width:30px;height:30px;border-radius:8px;object-fit:contain}
+.grow{flex:1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:6px 0 26px;overflow:hidden}
+.stat{padding:16px 20px;border-right:1px solid var(--line)}.stat:last-child{border-right:0}
+.stat b{display:block;font-size:28px;line-height:1.15;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.stat span{color:var(--mut);font-size:13px}
+.stat.bad b{color:var(--bad)}.stat.warn b{color:var(--warn)}
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.tabs button{border:0;background:none;padding:10px 0;color:var(--mut);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.tools input{width:260px;height:38px;border-radius:9px}
+.seg{display:inline-flex;background:var(--sunk);border-radius:9px;padding:3px}.seg button{border:0;background:none;height:32px;padding:0 12px;border-radius:7px;color:var(--mut);font-size:13.5px;font-weight:500}.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.table{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:860px}
+th{text-align:left;font-weight:500;color:var(--mut);font-size:13px;padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap;background:color-mix(in srgb,var(--sunk) 55%,var(--panel))}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:color-mix(in srgb,var(--sunk) 45%,transparent)}
+.who{font-weight:600}.when{color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dot{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.dot::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.dot.banned::before{background:var(--bad)}.dot.expired::before{background:var(--warn)}
+.uuid{display:inline-flex;align-items:center;gap:6px;color:var(--mut)}
+.uuid button{border:0;background:none;color:var(--accent);font-size:12.5px;padding:2px 4px;border-radius:5px}.uuid button:hover{background:var(--accent-soft)}
+.acts{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+details.more{position:relative}details.more summary{list-style:none;cursor:pointer}details.more summary::-webkit-details-marker{display:none}
+.menu{position:absolute;right:0;top:34px;z-index:20;min-width:140px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:5px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 11px;border-radius:6px;color:var(--ink);font-size:14px}.menu button:hover{background:var(--sunk)}.menu button.danger{color:var(--bad)}
+.empty{padding:44px 20px;text-align:center;color:var(--mut)}
+.panel{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:20px;margin-bottom:18px}
+.panel h3{margin:0 0 4px;font-size:16px}.panel .sub{margin:0 0 16px;color:var(--mut);font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;align-items:start}
+.grid .field{margin:0}
+.badge{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12.5px;background:var(--sunk);color:var(--mut)}.badge.out{background:var(--bad-soft);color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:14px;transition:opacity .2s,transform .2s;z-index:100;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}.toast.bad{background:var(--bad);color:#fff}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:0;width:min(420px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(6,12,18,.55)}
+dialog form{padding:22px}dialog h3{margin:0 0 6px;font-size:18px}dialog .sub{margin:0 0 16px;color:var(--mut);font-size:14px}
+dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}.tools input{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 `;
 
-const shell = (title, body, wide = false) => `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(title)}</title><link rel="icon" href="${LOGO}"><style>${css}</style></head><body><main class="${wide ? 'wide' : ''}">${body}</main></body></html>`;
-const brand = t => `<div class="brand"><img src="${LOGO}" alt=""><h1>${esc(t)}</h1></div>`;
+const graphic = `<svg viewBox="0 0 700 520" fill="none" aria-hidden="true"><g stroke="#3cc4ba" stroke-opacity=".28" stroke-width="1.2"><path d="M80 420 230 300 390 340 520 190 660 230"/><path d="M230 300 270 150 430 90 520 190"/><path d="M390 340 470 460 610 430 660 230"/><path d="M80 420 170 500 470 460"/><path d="M270 150 120 170 80 420"/></g><g fill="#0e1b26" stroke="#3cc4ba" stroke-opacity=".55" stroke-width="1.5"><circle cx="80" cy="420" r="7"/><circle cx="230" cy="300" r="9"/><circle cx="390" cy="340" r="7"/><circle cx="270" cy="150" r="6"/><circle cx="430" cy="90" r="7"/><circle cx="470" cy="460" r="6"/><circle cx="610" cy="430" r="7"/><circle cx="660" cy="230" r="6"/><circle cx="120" cy="170" r="5"/><circle cx="170" cy="500" r="5"/></g><circle cx="520" cy="190" r="22" fill="#3cc4ba" fill-opacity=".12"/><circle cx="520" cy="190" r="9" fill="#3cc4ba"/></svg>`;
 
-const formScript = (endpoint, redirect) => `<script>
-document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button.pri'),m=document.getElementById('m');b.disabled=true;m.className='msg';m.textContent='';
-try{const d=Object.fromEntries(new FormData(e.target));const r=await fetch('${endpoint}',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));
-if(!r.ok||!j.success){m.textContent=j.message||'请求失败';b.disabled=false;return}location.href=j.redirect||'${redirect}'}catch{m.textContent='网络错误，请重试';b.disabled=false}});
+const head = title => `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark"><title>${esc(title)}</title><link rel="icon" href="${LOGO}"><style>${css}</style></head>`;
+
+const field = (label, name, opts = {}) => `<div class="field"><label for="${name}">${label}</label><div class="input"><input id="${name}" name="${name}" type="${opts.type || 'text'}" ${opts.auto ? `autocomplete="${opts.auto}"` : ''} ${opts.req === false ? '' : 'required'} ${opts.min ? `minlength="${opts.min}"` : ''} ${opts.max ? `maxlength="${opts.max}"` : ''} ${opts.ph ? `placeholder="${esc(opts.ph)}"` : ''}>${opts.type === 'password' ? '<button type="button" class="peek" tabindex="-1" aria-label="显示或隐藏密码">显示</button>' : ''}</div>${opts.hint ? `<div class="hint">${opts.hint}</div>` : ''}</div>`;
+
+const authScript = (endpoint, redirect, extra = '') => `<script>
+document.querySelectorAll('.peek').forEach(b=>b.addEventListener('click',()=>{const i=b.previousElementSibling;const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'隐藏':'显示'}));
+document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button.primary'),m=document.getElementById('m');m.className='note';m.textContent='';${extra}
+b.disabled=true;const old=b.textContent;b.textContent='请稍候…';
+try{const d=Object.fromEntries(new FormData(f));const r=await fetch('${endpoint}',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));
+if(!r.ok||!j.success){m.textContent=j.message||'请求失败，请稍后重试';b.disabled=false;b.textContent=old;return}location.href=j.redirect||'${redirect}'}catch{m.textContent='网络错误，请检查网络后重试';b.disabled=false;b.textContent=old}});
 </script>`;
 
-export function loginPage(openRegistration = true) {
-  return shell('登录', `<div class="card">${brand('登录')}<form id="f"><label>用户名</label><input name="name" autocomplete="username" required><label>密码</label><input name="password" type="password" autocomplete="current-password" required><button class="pri">登录</button><div id="m" class="msg"></div></form></div><div class="foot">还没有账号？<a href="/register">注册</a></div>${formScript('/auth/login', '/')}`);
+const authPage = ({ title, sub, body, endpoint, redirect, headline, line, extra = '' }) => head(title) + `<body><div class="split"><aside class="side"><div class="logo"><img src="${LOGO}" alt="">${esc(NAME)}</div><div><h2>${headline}</h2><p>${line}</p></div>${graphic}</aside><main class="stage"><form class="form" id="f"><h1>${title}</h1><p class="sub">${sub}</p>${body}<div id="m" class="note" role="alert"></div></form></main></div>${authScript(endpoint, redirect, extra)}</body></html>`;
+
+export function loginPage() {
+  return authPage({
+    title: '登录', sub: '使用你的账号进入面板。', endpoint: '/auth/login', redirect: '/',
+    headline: '你的订阅，由你自己管理', line: '登录后可以查看订阅链接，并调整自己的优选和协议设置。',
+    body: field('用户名', 'name', { auto: 'username' }) + field('密码', 'password', { type: 'password', auto: 'current-password' }) + '<button class="btn primary block">登录</button><p class="alt">没有账号？<a href="/register">用邀请码注册</a></p>',
+  });
 }
 export function registerPage(needInvite) {
-  return shell('注册', `<div class="card">${brand('注册')}<form id="f"><label>用户名（3-24 位字母、数字、下划线）</label><input name="name" autocomplete="username" required minlength="3" maxlength="24"><label>密码（至少 8 位）</label><input name="password" type="password" autocomplete="new-password" required minlength="8"><label>确认密码</label><input name="password2" type="password" autocomplete="new-password" required minlength="8">${needInvite ? '<label>邀请码</label><input name="inviteCode" required>' : ''}<button class="pri">注册</button><div id="m" class="msg"></div></form></div><div class="foot">已有账号？<a href="/login">登录</a></div>
-<script>document.getElementById('f').addEventListener('submit',e=>{const f=e.target;if(f.password.value!==f.password2.value){e.preventDefault();e.stopImmediatePropagation();document.getElementById('m').textContent='两次输入的密码不一致'}},true)</script>${formScript('/auth/register', '/')}`);
+  return authPage({
+    title: '注册', sub: needInvite ? '需要管理员发给你的邀请码。' : '创建一个新账号。', endpoint: '/auth/register', redirect: '/',
+    headline: '一个账号，一份独立订阅', line: '每个账号有自己的订阅链接和设置，互不影响。',
+    extra: "if(f.password.value!==f.password2.value){m.textContent='两次输入的密码不一致';return}",
+    body: field('用户名', 'name', { auto: 'username', min: 3, max: 24, hint: '3 到 24 位，可用字母、数字、下划线和短横线' }) + field('密码', 'password', { type: 'password', auto: 'new-password', min: 8, hint: '至少 8 位' }) + field('再次输入密码', 'password2', { type: 'password', auto: 'new-password', min: 8 }) + (needInvite ? field('邀请码', 'inviteCode', { auto: 'off' }) : '') + '<button class="btn primary block">注册</button><p class="alt">已有账号？<a href="/login">登录</a></p>',
+  });
 }
 export function accountPage(user) {
-  return shell('我的账号', `<div class="card">${brand('我的账号')}<p>当前用户：<b>${esc(user.name)}</b>${user.expire ? '<br>到期时间：' + new Date(user.expire).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }) : ''}</p><form id="f"><label>原密码</label><input name="oldPassword" type="password" autocomplete="current-password" required><label>新密码（至少 8 位）</label><input name="newPassword" type="password" autocomplete="new-password" required minlength="8"><button class="pri">修改密码</button><div id="m" class="msg"></div></form></div><div class="foot"><a href="/">返回面板</a> · <a href="#" onclick="fetch('/auth/logout',{method:'POST'}).then(()=>location.href='/login');return false">退出登录</a></div>${formScript('/auth/password', '/login')}`);
+  const exp = user.expire ? '账号有效期至 ' + new Date(user.expire).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' }) : '账号长期有效';
+  return authPage({
+    title: '我的账号', sub: esc(user.name) + ' · ' + exp, endpoint: '/auth/password', redirect: '/login',
+    headline: '修改密码', line: '修改后需要重新登录。',
+    body: field('原密码', 'oldPassword', { type: 'password', auto: 'current-password' }) + field('新密码', 'newPassword', { type: 'password', auto: 'new-password', min: 8, hint: '至少 8 位' }) + '<button class="btn primary block">修改密码</button><p class="alt"><a href="/">返回面板</a>　<a href="#" onclick="fetch(\'/auth/logout\',{method:\'POST\'}).then(()=>location.href=\'/login\');return false">退出登录</a></p>',
+  });
 }
 export function adminLoginPage() {
-  return shell('管理员登录', `<div class="card">${brand('管理员登录')}<form id="f"><label>管理员账号</label><input name="name" autocomplete="username" required><label>密码</label><input name="password" type="password" autocomplete="current-password" required><button class="pri">登录</button><div id="m" class="msg"></div></form></div>${formScript('/administrator/login', '/administrator')}`);
+  return authPage({
+    title: '管理员登录', sub: '仅限管理员使用。', endpoint: '/administrator/login', redirect: '/administrator',
+    headline: '管理后台', line: '管理用户、邀请码和访问权限。',
+    body: field('管理员账号', 'name', { auto: 'username' }) + field('密码', 'password', { type: 'password', auto: 'current-password' }) + '<button class="btn primary block">登录</button>',
+  });
 }
-export const userBar = '<div style="position:fixed;right:12px;bottom:12px;z-index:99999;font:13px -apple-system,sans-serif;background:rgba(20,23,28,.88);color:#fff;border-radius:99px;padding:6px 14px"><a href="/account" style="color:#fff;margin-right:12px">账号</a><a href="#" style="color:#fff" onclick="fetch(\'/auth/logout\',{method:\'POST\'}).then(()=>location.href=\'/login\');return false">退出</a></div>';
+
+export const userBar = '<div style="position:fixed;right:14px;bottom:14px;z-index:99999;font:13px Geist,-apple-system,\'PingFang SC\',\'Microsoft YaHei\',sans-serif;background:rgba(14,27,38,.92);color:#e8f0ef;border-radius:99px;padding:7px 16px;box-shadow:0 6px 20px rgba(0,0,0,.25)"><a href="/account" style="color:#e8f0ef;text-decoration:none;margin-right:14px">我的账号</a><a href="#" style="color:#e8f0ef;text-decoration:none" onclick="fetch(\'/auth/logout\',{method:\'POST\'}).then(()=>location.href=\'/login\');return false">退出登录</a></div>';
 
 export function adminPage(adminUuid) {
-  return shell('管理后台', `
-<div class="bar"><div class="brand grow" style="margin:0"><img src="${LOGO}" alt=""><h1>管理后台</h1></div>
-${adminUuid ? `<a class="btn" href="/${esc(adminUuid)}" target="_blank">全局节点配置</a>` : ''}<button id="out">退出</button></div>
-<div class="bar tabs"><button data-t="users" aria-pressed="true">用户</button><button data-t="invites" aria-pressed="false">邀请码</button></div>
-<div id="users" class="card"><div class="bar"><input id="q" placeholder="搜索用户名 / UUID"><span id="count" style="color:var(--mut)"></span><span class="grow"></span><button id="add">新建用户</button><button id="reload">刷新</button></div><div class="scroll"><table><thead><tr><th>用户名</th><th>状态</th><th>UUID</th><th>注册时间</th><th>到期</th><th>最近登录</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table></div></div>
-<div id="invites" class="card" hidden><div class="bar"><label style="margin:0">数量</label><input id="n" type="number" value="5" min="1" max="200" style="width:80px;min-width:0"><label style="margin:0">有效天数（0=永久）</label><input id="d" type="number" value="0" min="0" style="width:80px;min-width:0"><input id="note" placeholder="备注（可选）" maxlength="60"><button id="gen">生成邀请码</button><button id="copyAll">复制未使用的</button></div><div class="scroll"><table><thead><tr><th>邀请码</th><th>备注</th><th>账号天数</th><th>状态</th><th></th></tr></thead><tbody id="irows"></tbody></table></div></div>
-<div id="m" class="msg"></div>
+  return head('管理后台') + `<body><div class="wrap">
+<header class="top"><div class="logo"><img src="${LOGO}" alt="">管理后台</div><span class="grow"></span>${adminUuid ? `<a class="btn" href="/${esc(adminUuid)}" target="_blank" rel="noopener">全局节点配置</a>` : ''}<button class="btn" id="out">退出登录</button></header>
+<section class="stats" aria-label="概览"><div class="stat"><b id="s-all">–</b><span>用户总数</span></div><div class="stat"><b id="s-ok">–</b><span>正常</span></div><div class="stat bad"><b id="s-ban">–</b><span>已封禁</span></div><div class="stat warn"><b id="s-soon">–</b><span>7 天内到期</span></div></section>
+<nav class="tabs" role="tablist"><button role="tab" data-t="users" aria-selected="true">用户</button><button role="tab" data-t="invites" aria-selected="false">邀请码</button></nav>
+
+<section id="users">
+<div class="tools"><input id="q" type="search" placeholder="搜索用户名或 UUID" aria-label="搜索"><div class="seg" id="flt"><button data-f="all" aria-pressed="true">全部</button><button data-f="active" aria-pressed="false">正常</button><button data-f="banned" aria-pressed="false">已封禁</button><button data-f="expired" aria-pressed="false">已到期</button></div><span class="grow"></span><button class="btn" id="reload">刷新</button><button class="btn primary" id="add">新建用户</button></div>
+<div class="table"><table><thead><tr><th>用户名</th><th>状态</th><th>UUID</th><th>注册时间</th><th>到期</th><th>最近登录</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+
+<section id="invites" hidden>
+<div class="panel"><h3>生成邀请码</h3><p class="sub">填写自定义邀请码就生成这一个；留空则按数量随机生成。</p>
+<div class="grid"><div class="field"><label for="code">自定义邀请码</label><input id="code" placeholder="例如 VIP888" maxlength="64" autocomplete="off"></div><div class="field"><label for="n">随机生成数量</label><input id="n" type="number" value="5" min="1" max="200"></div><div class="field"><label for="mx">每个码可用次数</label><input id="mx" type="number" value="1" min="0"><div class="hint">0 表示不限次数</div></div><div class="field"><label for="d">账号有效天数</label><input id="d" type="number" value="0" min="0"><div class="hint">0 表示永久</div></div><div class="field"><label for="note">备注</label><input id="note" maxlength="60" placeholder="可不填"></div></div><div style="margin-top:16px"><button class="btn primary" id="gen" style="height:42px;padding:0 26px">生成</button></div></div>
+<div class="tools"><span class="grow"></span><button class="btn" id="copyAll">复制所有可用的邀请码</button></div>
+<div class="table"><table style="min-width:640px"><thead><tr><th>邀请码</th><th>备注</th><th>账号有效期</th><th>已用 / 可用</th><th></th></tr></thead><tbody id="irows"></tbody></table></div>
+</section>
+</div>
+<dialog id="dlg"><form method="dialog" id="dform"><h3 id="dt"></h3><p class="sub" id="dd"></p><div id="df"></div><div class="row"><button class="btn" type="button" id="dno">取消</button><button class="btn primary" id="dyes">确定</button></div></form></dialog>
+<div class="toast" id="toast" role="status"></div>
 <script>
-const $=id=>document.getElementById(id);let users=[],invites=[];
-const api=async(path,method='GET',body)=>{const r=await fetch('/administrator/api/'+path,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(r.status===404){location.href='/administrator';throw new Error('登录已失效')}const j=await r.json().catch(()=>({}));if(!r.ok||j.success===false)throw new Error(j.message||'操作失败');return j};
-const say=(t,ok)=>{$('m').textContent=t;$('m').className='msg'+(ok?' ok':'')};
-const fmt=t=>t?new Date(t).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'-';
-const status=u=>u.status==='banned'?'banned':(u.expire&&u.expire<Date.now()?'expired':'active');
+const $=id=>document.getElementById(id);let users=[],invites=[],filter='all';
+const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tt;const say=(t,bad)=>{const el=$('toast');el.textContent=t;el.className='toast show'+(bad?' bad':'');clearTimeout(tt);tt=setTimeout(()=>el.className='toast',bad?4200:2200)};
+const api=async(path,method='GET',body)=>{const r=await fetch('/administrator/api/'+path,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(r.status===404){location.href='/administrator';throw new Error('登录已失效，请重新登录')}const j=await r.json().catch(()=>({}));if(!r.ok||j.success===false)throw new Error(j.message||'操作失败');return j};
+const fmt=t=>t?new Date(t).toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai'}):'–';
+const fmtT=t=>t?new Date(t).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'从未';
+const state=u=>u.status==='banned'?'banned':(u.expire&&u.expire<Date.now()?'expired':'active');
 const label={active:'正常',banned:'已封禁',expired:'已到期'};
-const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function draw(){const q=$('q').value.trim().toLowerCase();const list=users.filter(u=>!q||u.name.toLowerCase().includes(q)||u.uuid.includes(q));$('count').textContent=list.length+' / '+users.length+' 人';
-$('rows').innerHTML=list.map(u=>{const s=status(u);return '<tr><td><b>'+E(u.name)+'</b></td><td><span class="tag '+s+'">'+label[s]+'</span></td><td><code>'+u.uuid+'</code></td><td>'+fmt(u.created)+'</td><td>'+(u.expire?fmt(u.expire):'永久')+'</td><td>'+fmt(u.lastLogin)+'</td><td class="actions">'+(u.status==='banned'?'<button class="sm" data-a="unban" data-u="'+u.uuid+'">解封</button>':'<button class="sm bad" data-a="ban" data-u="'+u.uuid+'">封禁</button>')+'<button class="sm" data-a="password" data-u="'+u.uuid+'">改密码</button><button class="sm" data-a="expire" data-u="'+u.uuid+'">设到期</button><button class="sm" data-a="resetuuid" data-u="'+u.uuid+'">换UUID</button><button class="sm bad" data-a="delete" data-u="'+u.uuid+'">删除</button></td></tr>'}).join('')||'<tr><td colspan="7" style="color:var(--mut)">暂无用户</td></tr>'}
-async function loadUsers(){try{users=(await api('users')).users;draw();say('')}catch(e){say(e.message)}}
-async function loadInvites(){try{invites=(await api('invites')).invites;$('irows').innerHTML=invites.map(i=>'<tr><td><code>'+i.code+'</code></td><td>'+E(i.note||'')+'</td><td>'+(i.days||'永久')+'</td><td>'+(i.usedBy?'已被 '+E(i.usedBy)+' 使用':(i.expire&&i.expire<Date.now()?'已过期':'未使用'))+'</td><td><button class="sm bad" data-c="'+i.code+'">删除</button></td></tr>').join('')||'<tr><td colspan="5" style="color:var(--mut)">暂无邀请码</td></tr>'}catch(e){say(e.message)}}
-$('rows').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,u=b.dataset.u,name=(users.find(x=>x.uuid===u)||{}).name;let value;
-if(a==='delete'&&!confirm('确定删除用户 '+name+'？此操作不可恢复。'))return;if(a==='ban'&&!confirm('确定封禁 '+name+'？'))return;if(a==='resetuuid'&&!confirm('更换 UUID 后，'+name+' 旧的订阅会立刻失效，需要重新导入。继续？'))return;
-if(a==='password'){value=prompt('给 '+name+' 设置新密码（至少 8 位）');if(!value)return}
-if(a==='expire'){value=prompt('从现在起多少天后到期？输入 0 表示永久','30');if(value===null)return}
-try{await api('users/'+u,'POST',{action:a,value});say('已完成',true);loadUsers()}catch(err){say(err.message)}});
-$('q').addEventListener('input',draw);$('reload').onclick=loadUsers;
-$('add').onclick=async()=>{const name=prompt('新用户名');if(!name)return;const password=prompt('密码（至少 8 位）');if(!password)return;const days=prompt('有效天数，0 表示永久','0');try{await api('users','POST',{name,password,days:Number(days)||0});say('已创建',true);loadUsers()}catch(err){say(err.message)}};
-$('gen').onclick=async()=>{try{await api('invites','POST',{count:Number($('n').value),days:Number($('d').value),note:$('note').value});say('已生成',true);loadInvites()}catch(err){say(err.message)}};
-$('irows').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{await api('invites/'+b.dataset.c,'DELETE');loadInvites()}catch(err){say(err.message)}});
-$('copyAll').onclick=()=>{const t=invites.filter(i=>!i.usedBy).map(i=>i.code).join('\\n');navigator.clipboard.writeText(t).then(()=>say('已复制 '+t.split('\\n').filter(Boolean).length+' 个',true))};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('users').hidden=b.dataset.t!=='users';$('invites').hidden=b.dataset.t!=='invites';if(b.dataset.t==='invites')loadInvites()});
+const copy=t=>navigator.clipboard.writeText(t).then(()=>say('已复制'),()=>say('复制失败，请手动复制',true));
+
+function ask({title,text='',fields=[],ok='确定',danger=false}){return new Promise(res=>{const d=$('dlg');$('dt').textContent=title;$('dd').textContent=text;$('dd').hidden=!text;
+$('df').innerHTML=fields.map(f=>'<div class="field"><label for="f_'+f.name+'">'+E(f.label)+'</label><input id="f_'+f.name+'" type="'+(f.type||'text')+'" value="'+E(f.value||'')+'" '+(f.min!==undefined?'min="'+f.min+'" ':'')+'autocomplete="off">'+(f.hint?'<div class="hint">'+E(f.hint)+'</div>':'')+'</div>').join('');
+const y=$('dyes');y.textContent=ok;y.className='btn '+(danger?'danger fill':'primary');let done=false;
+const finish=v=>{if(done)return;done=true;d.close();res(v)};
+y.onclick=e=>{e.preventDefault();const o={};for(const f of fields)o[f.name]=$('f_'+f.name).value.trim();if(fields.some(f=>f.required&&!o[f.name])){$('f_'+fields.find(f=>f.required&&!o[f.name]).name).focus();return}finish(o)};
+$('dno').onclick=()=>finish(null);d.oncancel=e=>{e.preventDefault();finish(null)};d.showModal();const first=$('df').querySelector('input');if(first)first.focus()})}
+
+function stats(){$('s-all').textContent=users.length;$('s-ok').textContent=users.filter(u=>state(u)==='active').length;$('s-ban').textContent=users.filter(u=>u.status==='banned').length;const w=Date.now()+7*864e5;$('s-soon').textContent=users.filter(u=>u.status!=='banned'&&u.expire&&u.expire>Date.now()&&u.expire<w).length}
+function draw(){const q=$('q').value.trim().toLowerCase();const list=users.filter(u=>(filter==='all'||state(u)===filter)&&(!q||u.name.toLowerCase().includes(q)||u.uuid.includes(q)));
+$('rows').innerHTML=list.map(u=>{const s=state(u);return '<tr><td class="who">'+E(u.name)+'</td><td><span class="dot '+s+'">'+label[s]+'</span></td><td><span class="uuid"><code>'+u.uuid.slice(0,8)+'…'+u.uuid.slice(-4)+'</code><button data-copy="'+u.uuid+'">复制</button></span></td><td class="when">'+fmt(u.created)+'</td><td class="when">'+(u.expire?fmt(u.expire):'永久')+'</td><td class="when">'+fmtT(u.lastLogin)+'</td><td><div class="acts">'+(u.status==='banned'?'<button class="btn sm" data-a="unban" data-u="'+u.uuid+'">解封</button>':'<button class="btn sm danger" data-a="ban" data-u="'+u.uuid+'">封禁</button>')+'<details class="more"><summary class="btn sm">更多</summary><div class="menu"><button data-a="password" data-u="'+u.uuid+'">重置密码</button><button data-a="expire" data-u="'+u.uuid+'">设置到期</button><button data-a="resetuuid" data-u="'+u.uuid+'">更换 UUID</button><button class="danger" data-a="delete" data-u="'+u.uuid+'">删除用户</button></div></details></div></td></tr>'}).join('')||'<tr><td colspan="7" class="empty">'+(users.length?'没有符合条件的用户':'还没有用户。生成邀请码发给他们，或点右上角“新建用户”。')+'</td></tr>'}
+async function loadUsers(){try{users=(await api('users')).users;stats();draw()}catch(e){say(e.message,true)}}
+
+$('rows').addEventListener('click',async e=>{const c=e.target.closest('[data-copy]');if(c){copy(c.dataset.copy);return}const b=e.target.closest('button[data-a]');if(!b)return;document.querySelectorAll('details.more[open]').forEach(x=>x.open=false);
+const a=b.dataset.a,u=b.dataset.u,name=(users.find(x=>x.uuid===u)||{}).name;let value;
+if(a==='ban'){if(!await ask({title:'封禁 '+name,text:'封禁后，他的订阅和节点约 30 秒内失效，也无法登录。可以随时解封。',ok:'封禁',danger:true}))return}
+if(a==='delete'){if(!await ask({title:'删除 '+name,text:'账号和设置会被永久删除，无法恢复。',ok:'删除',danger:true}))return}
+if(a==='resetuuid'){if(!await ask({title:'更换 '+name+' 的 UUID',text:'旧的订阅和节点会立刻失效，用户需要重新导入新的订阅链接。',ok:'更换'}))return}
+if(a==='password'){const r=await ask({title:'重置 '+name+' 的密码',fields:[{name:'p',label:'新密码',hint:'至少 8 位',required:true}],ok:'重置'});if(!r)return;value=r.p}
+if(a==='expire'){const r=await ask({title:'设置 '+name+' 的到期时间',fields:[{name:'d',label:'从现在起几天后到期',value:'30',type:'number',min:0,hint:'填 0 表示永久有效',required:true}],ok:'保存'});if(!r)return;value=r.d}
+try{await api('users/'+u,'POST',{action:a,value});say({ban:'已封禁',unban:'已解封',password:'密码已重置',expire:'到期时间已更新',resetuuid:'UUID 已更换',delete:'已删除'}[a]);loadUsers()}catch(err){say(err.message,true)}});
+document.addEventListener('click',e=>{if(!e.target.closest('details.more'))document.querySelectorAll('details.more[open]').forEach(x=>x.open=false)});
+$('q').addEventListener('input',draw);$('reload').onclick=()=>{loadUsers();say('已刷新')};
+$('flt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;document.querySelectorAll('#flt button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+$('add').onclick=async()=>{const r=await ask({title:'新建用户',text:'不需要邀请码，直接创建账号。',fields:[{name:'name',label:'用户名',hint:'3 到 24 位字母、数字、下划线、短横线',required:true},{name:'password',label:'密码',hint:'至少 8 位',required:true},{name:'days',label:'有效天数',value:'0',type:'number',min:0,hint:'填 0 表示永久有效'}],ok:'创建'});if(!r)return;try{await api('users','POST',{name:r.name,password:r.password,days:Number(r.days)||0});say('已创建用户 '+r.name);loadUsers()}catch(err){say(err.message,true)}};
+
+const maxOf=i=>i.max===undefined?1:i.max,usedOf=i=>i.used??(i.usedBy?1:0),alive=i=>!(maxOf(i)>0&&usedOf(i)>=maxOf(i))&&!(i.expire&&i.expire<Date.now());
+async function loadInvites(){try{invites=(await api('invites')).invites;$('irows').innerHTML=invites.map(i=>'<tr><td><code>'+E(i.code)+'</code></td><td>'+(E(i.note||'')||'<span style="color:var(--mut)">–</span>')+'</td><td>'+(i.days?i.days+' 天':'永久')+'</td><td><span class="badge'+(alive(i)?'':' out')+'">'+usedOf(i)+' / '+(maxOf(i)===0?'不限':maxOf(i))+(alive(i)?'':' 已用完')+'</span></td><td><div class="acts"><button class="btn sm" data-copy="'+E(i.code)+'">复制</button><button class="btn sm danger" data-c="'+E(i.code)+'">删除</button></div></td></tr>').join('')||'<tr><td colspan="5" class="empty">还没有邀请码。在上面生成一些。</td></tr>'}catch(e){say(e.message,true)}}
+$('gen').onclick=async()=>{try{const r=await api('invites','POST',{code:$('code').value.trim(),count:Number($('n').value),max:Number($('mx').value),days:Number($('d').value),note:$('note').value});say('已生成 '+r.codes.length+' 个邀请码');$('code').value='';loadInvites()}catch(err){say(err.message,true)}};
+$('irows').addEventListener('click',async e=>{const c=e.target.closest('[data-copy]');if(c){copy(c.dataset.copy);return}const b=e.target.closest('button[data-c]');if(!b)return;if(!await ask({title:'删除邀请码 '+b.dataset.c,text:'删除后这个邀请码不能再用于注册，已注册的用户不受影响。',ok:'删除',danger:true}))return;try{await api('invites/'+b.dataset.c,'DELETE');loadInvites()}catch(err){say(err.message,true)}});
+$('copyAll').onclick=()=>{const t=invites.filter(alive).map(i=>i.code).join('\\n');if(!t){say('没有可用的邀请码',true);return}copy(t)};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$('users').hidden=b.dataset.t!=='users';$('invites').hidden=b.dataset.t!=='invites';if(b.dataset.t==='invites')loadInvites()});
 $('out').onclick=()=>fetch('/administrator/logout',{method:'POST'}).then(()=>location.href='/administrator');
 loadUsers();
-</script>`, true);
+</script></body></html>`;
 }

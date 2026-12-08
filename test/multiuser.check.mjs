@@ -57,4 +57,11 @@ r=await call('/administrator/api/users/'+j.user.uuid,{method:'POST',json:{action
 // admin lockout
 for(let i=0;i<5;i++)await call('/administrator/login',{method:'POST',json:{name:'boss',password:'no'},ip:'7.7.7.7'});
 r=await call('/administrator/login',{method:'POST',json:{name:'boss',password:'Adm1nPass!'},ip:'7.7.7.7'});ok('admin lockout',r.status===429);
+
+r=await call('/administrator/api/invites',{method:'POST',json:{code:'VIP888',max:0},cookie:ac});ok('custom unlimited invite',(await r.json()).codes?.[0]==='VIP888');
+r=await call('/administrator/api/invites',{method:'POST',json:{code:'VIP888',max:0},cookie:ac});ok('dup custom invite rejected',r.status===400);
+for(const nm of ['vip_a','vip_b','vip_c']){r=await call('/auth/register',{method:'POST',json:{name:nm,password:'password1',password2:'password1',inviteCode:'VIP888'},ip:'3.3.3.'+nm.length+nm.charCodeAt(4)});ok('unlimited invite use '+nm,r.status===200)}
+r=await call('/administrator/api/invites',{method:'POST',json:{code:'TWICE2',max:2},cookie:ac});
+for(const nm of ['tw_a','tw_b','tw_c']){r=await call('/auth/register',{method:'POST',json:{name:nm,password:'password1',password2:'password1',inviteCode:'TWICE2'},ip:'4.4.4.'+nm.charCodeAt(3)});ok('2-use invite '+nm+(nm==='tw_c'?' rejected':' ok'),nm==='tw_c'?r.status===400:r.status===200)}
+
 console.log(fails?'FAILED '+fails:'ALL PASSED');fake.close();process.exit(fails?1:0);
