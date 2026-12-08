@@ -2,6 +2,8 @@
 // 想换 logo：直接替换 src/logo.svg 即可。想改页面名称：改下面的 NAME。
 const LOGO = '/logo.svg';
 const NAME = '订阅面板';
+// 登录、注册页的随机背景图接口。留空（''）就不加载图片，只显示深色底图。
+const BG_API = 'https://www.loliapi.com/acg/';
 const esc = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 const css = `
@@ -47,6 +49,21 @@ button{font:inherit;cursor:pointer}
 .note{min-height:22px;margin-top:14px;font-size:14px;color:var(--bad)}.note.ok{color:var(--accent)}
 .alt{margin-top:22px;color:var(--mut);font-size:14px}
 @media(max-width:820px){.split{grid-template-columns:1fr;grid-template-rows:auto 1fr}.side{padding:22px 22px 24px;min-height:0}.side h2,.side p,.side svg{display:none}.stage{align-items:flex-start;padding-top:34px}}
+
+/* ---- 带背景图的登录 / 注册页 ---- */
+body.auth{min-height:100vh;background:#0e1b26;color:var(--ink)}
+.auth .fall{position:fixed;inset:0;overflow:hidden;pointer-events:none}.auth .fall svg{position:absolute;right:-80px;bottom:-60px;width:min(1100px,140vw);opacity:.85}
+.auth .bg{position:fixed;inset:0;background:center/cover no-repeat;opacity:0;transform:scale(1.03);transition:opacity 1s ease,transform 6s ease}.auth .bg.on{opacity:1;transform:scale(1)}
+.auth .veil{position:fixed;inset:0;background:linear-gradient(180deg,rgba(6,12,18,.45),rgba(6,12,18,.12) 40%,rgba(6,12,18,.5))}
+.auth .brandbar{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:22px 28px;color:#fff;font-weight:650;font-size:17px;text-shadow:0 1px 12px rgba(0,0,0,.45);z-index:2}
+.auth .brandbar img{width:34px;height:34px;border-radius:9px;object-fit:contain;background:rgba(255,255,255,.14);padding:3px}
+.auth .center{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:84px 18px 70px}
+.auth .glass{width:100%;max-width:400px;padding:34px 32px 30px;border-radius:20px;background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.45);box-shadow:0 24px 70px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3)}
+@media(prefers-color-scheme:dark){.auth .glass{background:rgba(12,20,28,.74);border-color:rgba(255,255,255,.12)}}
+.auth .foot{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:flex-end;align-items:center;gap:14px;padding:16px 24px;color:rgba(255,255,255,.75);font-size:12.5px;text-shadow:0 1px 8px rgba(0,0,0,.5);z-index:2}
+.auth .foot button{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;border-radius:99px;padding:5px 14px;font-size:13px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.auth .foot button:hover{background:rgba(255,255,255,.26)}
+.auth .note{min-height:0;margin-top:10px}.auth .note:empty{margin:0}
+@media(max-width:520px){.auth .glass{padding:28px 22px 24px}.auth .brandbar{padding:18px 20px}}
 
 /* ---- 管理后台 ---- */
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px 60px}
@@ -107,19 +124,26 @@ try{const d=Object.fromEntries(new FormData(f));const r=await fetch('${endpoint}
 if(!r.ok||!j.success){m.textContent=j.message||'请求失败，请稍后重试';b.disabled=false;b.textContent=old;return}location.href=j.redirect||'${redirect}'}catch{m.textContent='网络错误，请检查网络后重试';b.disabled=false;b.textContent=old}});
 </script>`;
 
-const authPage = ({ title, sub, body, endpoint, redirect, headline, line, extra = '' }) => head(title) + `<body><div class="split"><aside class="side"><div class="logo"><img src="${LOGO}" alt="">${esc(NAME)}</div><div><h2>${headline}</h2><p>${line}</p></div>${graphic}</aside><main class="stage"><form class="form" id="f"><h1>${title}</h1><p class="sub">${sub}</p>${body}<div id="m" class="note" role="alert"></div></form></main></div>${authScript(endpoint, redirect, extra)}</body></html>`;
+const authPage = ({ title, sub, body, endpoint, redirect, extra = '' }) => head(title) + `<body class="auth"><div class="fall">${graphic}</div><div class="bg" id="bg"></div><div class="veil"></div><header class="brandbar"><img src="${LOGO}" alt="">${esc(NAME)}</header><main class="center"><form class="form glass" id="f"><h1>${title}</h1><p class="sub">${sub}</p>${body}<div id="m" class="note" role="alert"></div></form></main>${authScript(endpoint, redirect, extra)}${BG_API ? bgScript : ''}</body></html>`;
+
+const bgScript = `<script>
+(()=>{const bg=document.getElementById('bg'),btn=document.getElementById('swap');let busy=false;
+function load(){if(busy)return;busy=true;const im=new Image();im.referrerPolicy='no-referrer';
+im.onload=()=>{bg.style.backgroundImage='url("'+im.src+'")';bg.classList.remove('on');void bg.offsetWidth;bg.classList.add('on');busy=false};
+im.onerror=()=>{busy=false;if(btn){btn.textContent='加载失败，重试';}};
+im.src=${JSON.stringify(BG_API)}+(${JSON.stringify(BG_API)}.includes('?')?'&':'?')+'t='+Date.now()}
+if(btn)btn.addEventListener('click',()=>{btn.textContent='换一张';load()});load()})();
+</script>`;
 
 export function loginPage() {
   return authPage({
     title: '登录', sub: '使用你的账号进入面板。', endpoint: '/auth/login', redirect: '/',
-    headline: '你的订阅，由你自己管理', line: '登录后可以查看订阅链接，并调整自己的优选和协议设置。',
     body: field('用户名', 'name', { auto: 'username' }) + field('密码', 'password', { type: 'password', auto: 'current-password' }) + '<button class="btn primary block">登录</button><p class="alt">没有账号？<a href="/register">用邀请码注册</a></p>',
   });
 }
 export function registerPage(needInvite) {
   return authPage({
     title: '注册', sub: needInvite ? '需要管理员发给你的邀请码。' : '创建一个新账号。', endpoint: '/auth/register', redirect: '/',
-    headline: '一个账号，一份独立订阅', line: '每个账号有自己的订阅链接和设置，互不影响。',
     extra: "if(f.password.value!==f.password2.value){m.textContent='两次输入的密码不一致';return}",
     body: field('用户名', 'name', { auto: 'username', min: 3, max: 24, hint: '3 到 24 位，可用字母、数字、下划线和短横线' }) + field('密码', 'password', { type: 'password', auto: 'new-password', min: 8, hint: '至少 8 位' }) + field('再次输入密码', 'password2', { type: 'password', auto: 'new-password', min: 8 }) + (needInvite ? field('邀请码', 'inviteCode', { auto: 'off' }) : '') + '<button class="btn primary block">注册</button><p class="alt">已有账号？<a href="/login">登录</a></p>',
   });
@@ -128,14 +152,12 @@ export function accountPage(user) {
   const exp = user.expire ? '账号有效期至 ' + new Date(user.expire).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' }) : '账号长期有效';
   return authPage({
     title: '我的账号', sub: esc(user.name) + ' · ' + exp, endpoint: '/auth/password', redirect: '/login',
-    headline: '修改密码', line: '修改后需要重新登录。',
     body: field('原密码', 'oldPassword', { type: 'password', auto: 'current-password' }) + field('新密码', 'newPassword', { type: 'password', auto: 'new-password', min: 8, hint: '至少 8 位' }) + '<button class="btn primary block">修改密码</button><p class="alt"><a href="/">返回面板</a>　<a href="#" onclick="fetch(\'/auth/logout\',{method:\'POST\'}).then(()=>location.href=\'/login\');return false">退出登录</a></p>',
   });
 }
 export function adminLoginPage() {
   return authPage({
     title: '管理员登录', sub: '仅限管理员使用。', endpoint: '/administrator/login', redirect: '/administrator',
-    headline: '管理后台', line: '管理用户、邀请码和访问权限。',
     body: field('管理员账号', 'name', { auto: 'username' }) + field('密码', 'password', { type: 'password', auto: 'current-password' }) + '<button class="btn primary block">登录</button>',
   });
 }
