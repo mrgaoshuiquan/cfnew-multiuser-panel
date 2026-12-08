@@ -65,6 +65,19 @@ body.auth{min-height:100vh;background:#0e1b26;color:var(--ink)}
 .auth .note{min-height:0;margin-top:10px}.auth .note:empty{margin:0}
 @media(max-width:520px){.auth .glass{padding:28px 22px 24px}.auth .brandbar{padding:18px 20px}}
 
+/* ---- 账号中心 ---- */
+.auth .glass.wide{max-width:560px;padding:28px 30px 24px}
+.me{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.me .av{width:54px;height:54px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:22px;font-weight:650;flex:none}
+.me h1{margin:0;font-size:22px}.me .dot{font-size:13.5px;color:var(--mut)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin:18px 0 4px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--line)}
+.facts div{background:color-mix(in srgb,var(--panel) 70%,transparent);padding:11px 14px}.facts small{display:block;color:var(--mut);font-size:12.5px}.facts b{font-size:14.5px;font-weight:600}
+.sec{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}.sec h2{margin:0 0 4px;font-size:16px}.sec>p{margin:0 0 14px;color:var(--mut);font-size:13.5px}
+.copyrow{display:flex;gap:8px;margin-bottom:10px}.copyrow input{flex:1;min-width:0;font-family:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.copyrow .btn{height:44px}
+.links{margin-top:20px;display:flex;justify-content:space-between;font-size:14px}
+@media(max-width:520px){.facts{grid-template-columns:1fr}.auth .glass.wide{padding:22px 18px}}
+
 /* ---- 管理后台 ---- */
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px 60px}
 .top{display:flex;align-items:center;gap:12px;height:68px}
@@ -148,12 +161,35 @@ export function registerPage(needInvite) {
     body: field('用户名', 'name', { auto: 'username', min: 3, max: 24, hint: '3 到 24 位，可用字母、数字、下划线和短横线' }) + field('密码', 'password', { type: 'password', auto: 'new-password', min: 8, hint: '至少 8 位' }) + field('再次输入密码', 'password2', { type: 'password', auto: 'new-password', min: 8 }) + (needInvite ? field('邀请码', 'inviteCode', { auto: 'off' }) : '') + '<button class="btn primary block">注册</button><p class="alt">已有账号？<a href="/login">登录</a></p>',
   });
 }
-export function accountPage(user) {
-  const exp = user.expire ? '账号有效期至 ' + new Date(user.expire).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' }) : '账号长期有效';
-  return authPage({
-    title: '我的账号', sub: esc(user.name) + ' · ' + exp, endpoint: '/auth/password', redirect: '/login',
-    body: field('原密码', 'oldPassword', { type: 'password', auto: 'current-password' }) + field('新密码', 'newPassword', { type: 'password', auto: 'new-password', min: 8, hint: '至少 8 位' }) + '<button class="btn primary block">修改密码</button><p class="alt"><a href="/">返回面板</a>　<a href="#" onclick="fetch(\'/auth/logout\',{method:\'POST\'}).then(()=>location.href=\'/login\');return false">退出登录</a></p>',
-  });
+export function accountPage(user, origin) {
+  const date = t => t ? new Date(t).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' }) : '–';
+  const left = user.expire ? Math.max(Math.ceil((user.expire - Date.now()) / 86400000), 0) : 0;
+  const expire = user.expire ? date(user.expire) : '长期有效', expireNote = user.expire ? '<small style="margin:2px 0 0">还剩 ' + left + ' 天</small>' : '';
+  const last = user.lastLogin ? new Date(user.lastLogin).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '本次是首次登录';
+  const initial = esc([...user.name][0] || '?').toUpperCase();
+  const subUrl = origin + '/' + user.uuid + '/sub';
+  return head('我的账号') + `<body class="auth"><div class="fall">${graphic}</div><div class="bg" id="bg"></div><div class="veil"></div><header class="brandbar"><img src="${LOGO}" alt="">${esc(NAME)}</header>
+<main class="center"><div class="glass wide">
+<div class="me"><span class="av" aria-hidden="true">${initial}</span><div><h1>${esc(user.name)}</h1><span class="dot">正常使用中</span></div></div>
+<div class="facts"><div><small>注册时间</small><b>${date(user.created)}</b></div><div><small>账号有效期</small><b>${esc(expire)}</b>${expireNote}</div><div><small>上次登录</small><b>${esc(last)}</b></div></div>
+
+<section class="sec"><h2>我的订阅</h2><p>订阅地址和 UUID 只属于你，请不要发给别人，否则对方也能使用你的节点。</p>
+<div class="field"><label for="sub">订阅地址</label><div class="copyrow"><input id="sub" readonly value="${esc(subUrl)}" onfocus="this.select()"><button type="button" class="btn" data-copy="sub">复制</button></div></div>
+<div class="field"><label for="uid">UUID</label><div class="copyrow"><input id="uid" readonly value="${esc(user.uuid)}" onfocus="this.select()"><button type="button" class="btn" data-copy="uid">复制</button></div></div></section>
+
+<section class="sec"><h2>修改密码</h2><p>修改后，所有设备上的登录都会退出，需要用新密码重新登录。</p>
+<form id="f">${field('原密码', 'oldPassword', { type: 'password', auto: 'current-password' })}${field('新密码', 'newPassword', { type: 'password', auto: 'new-password', min: 8, hint: '至少 8 位' })}${field('再次输入新密码', 'newPassword2', { type: 'password', auto: 'new-password', min: 8 })}<button class="btn primary" style="margin-top:4px">修改密码</button><div id="m" class="note" role="alert"></div></form></section>
+
+<section class="sec"><h2>退出所有设备</h2><p>在手机、其他电脑上登录过的话，可以一键让它们全部退出。订阅链接不受影响。</p><button type="button" class="btn" id="all">退出所有设备</button></section>
+
+<div class="links"><a href="/">← 返回面板</a><a href="#" id="out">退出登录</a></div>
+</div></main>
+${authScript('/auth/password', '/login', "if(f.newPassword.value!==f.newPassword2.value){m.textContent='两次输入的新密码不一致';return}")}
+<script>
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{const i=document.getElementById(b.dataset.copy);i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>{b.textContent='已复制'},()=>{document.execCommand('copy');b.textContent='已复制'});setTimeout(()=>b.textContent='复制',1600)}));
+document.getElementById('out').addEventListener('click',e=>{e.preventDefault();fetch('/auth/logout',{method:'POST'}).then(()=>location.href='/login')});
+document.getElementById('all').addEventListener('click',async e=>{if(!confirm('确定让所有设备退出登录吗？'))return;const b=e.target;b.disabled=true;try{await fetch('/auth/logout-all',{method:'POST'});location.href='/login'}catch{b.disabled=false}});
+</script>${BG_API ? bgScript : ''}</body></html>`;
 }
 export function adminLoginPage() {
   return authPage({
@@ -232,6 +268,18 @@ loadUsers();
 }
 
 // ---- 用户面板页内嵌入的“当前账号”区域与按钮位置调整 ----
+const actionBarCss = `#cpActionBar{left:auto!important;right:20px!important;bottom:20px!important;transform:none!important;width:auto!important;max-width:calc(100vw - 40px)!important;margin:0!important}
+#cpActionBar::before,#cpActionBar::after{content:none!important;display:none!important}
+#cpActionStatus{left:auto!important;right:20px!important;transform:none!important}
+`;
+export const adminChromeCss = `<style id="cf-admin-chrome">${actionBarCss}
+.uchip{margin-left:auto;display:flex;align-items:center;padding:6px 0}
+.uchip .ubtn{display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);background:color-mix(in srgb,currentColor 5%,transparent);color:inherit;font-size:14.5px;font-weight:500;text-decoration:none;white-space:nowrap}
+.uchip .ubtn:hover{background:color-mix(in srgb,currentColor 11%,transparent)}
+.cp-tabs,.cp-tabs-inner{height:auto!important;max-height:none!important;overflow:visible!important}
+.cp-tabs-inner{display:flex;align-items:center;flex-wrap:wrap}
+</style>`;
+export const adminChip = '<div class="uchip"><a class="ubtn" href="/administrator">返回管理后台</a></div>';
 export const userChromeCss = `<style id="cf-user-chrome">
 .uchip{margin-left:auto;display:flex;align-items:center;gap:12px;padding:6px 0;flex-wrap:nowrap}
 .uchip .uav{width:38px;height:38px;border-radius:50%;background:#0b7a75;color:#fff;display:grid;place-items:center;font-weight:650;font-size:16px;flex:none}
@@ -245,9 +293,7 @@ export const userChromeCss = `<style id="cf-user-chrome">
 .cp-tabs,.cp-tabs-inner{height:auto!important;max-height:none!important;overflow:visible!important}
 .cp-tabs-inner{display:flex;align-items:center;flex-wrap:wrap}
 @media(max-width:640px){.uchip{width:100%;margin:6px 0 4px}.uchip .ubtn{padding:0 12px}.uchip .uinfo small{display:none}}
-#cpActionBar{left:auto!important;right:20px!important;bottom:20px!important;transform:none!important;width:auto!important;max-width:calc(100vw - 40px)!important;margin:0!important}
-#cpActionBar::before,#cpActionBar::after{content:none!important;display:none!important}
-#cpActionStatus{left:auto!important;right:20px!important;transform:none!important}
+${actionBarCss}
 </style>`;
 export function userChip(user) {
   const left = user.expire ? Math.ceil((user.expire - Date.now()) / 86400000) : 0;

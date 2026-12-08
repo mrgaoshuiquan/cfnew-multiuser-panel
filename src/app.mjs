@@ -106,6 +106,11 @@ async function authRoutes(request, url) {
       return json({ success: true, redirect: '/' }, 200, setSession(user));
     }
     if (url.pathname === '/auth/logout' && post) return json({ success: true }, 200, { 'Set-Cookie': A.cookieHeader('cf_session', '', 0) });
+    if (url.pathname === '/auth/logout-all' && post) {
+      const user = await session(request); if (!user) throw new A.AppError('请先登录', 401);
+      await A.logoutAll(user.uuid);
+      return json({ success: true }, 200, { 'Set-Cookie': A.cookieHeader('cf_session', '', 0) });
+    }
     if (url.pathname === '/auth/password' && post) {
       const user = await session(request); if (!user) throw new A.AppError('请先登录', 401);
       const d = await body(request); const limits = A.loginLimits(ip, user.name);
@@ -153,7 +158,7 @@ export async function handleApp(request) {
     return html(p === '/login' ? P.loginPage() : P.registerPage(process.env.OPEN_REGISTRATION !== 'yes'));
   }
   const user = await session(request);
-  if (p === '/account') return user ? html(P.accountPage(user)) : redirect('/login');
+  if (p === '/account') return user ? html(P.accountPage(user, url.origin)) : redirect('/login');
   if (p === '/') return user ? redirect('/' + user.uuid) : redirect('/login');
 
   // 优选探测：必须登录，且只能代表自己的 UUID
@@ -171,7 +176,12 @@ export async function handleApp(request) {
 
   if (id === adminUuid()) {                       // 管理员的全局配置面板：原版功能，需管理员会话
     if (!adminSession(request)) return notFound();
-    return handlePanel(request);
+    const response = await handlePanel(request);
+    if (!(response.headers.get('content-type') || '').includes('text/html')) return response;
+    let text = (await response.text()).replace('</head>', P.adminChromeCss + '</head>');
+    const slot = /(<nav class="cp-tabs"[^>]*>\s*<div class="cp-tabs-inner">[\s\S]*?)(<\/div>\s*<\/nav>)/;
+    if (slot.test(text)) text = text.replace(slot, (_m, x, y) => x + P.adminChip + y);
+    return new Response(text, { status: response.status, headers: response.headers });
   }
   if (rest === '/sub') return handlePanel(request);  // 订阅链接：UUID 即令牌，客户端无需登录；封禁后自动失效
   if (!user || user.uuid !== id) return user ? redirect('/' + user.uuid) : redirect('/login');

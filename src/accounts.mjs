@@ -168,6 +168,13 @@ export async function changePassword(uuid, oldPassword, newPassword) {
   return user;
 }
 
+export async function logoutAll(uuid) {
+  const user = await getUser(uuid, { fresh: true });
+  if (!user) throw new AppError('用户不存在', 404);
+  user.sv = (user.sv || 1) + 1;
+  await saveUser(user);
+}
+
 export async function listUsers() {
   const keys = await kvKeys('user:');
   const values = await kvGetMany(keys);
