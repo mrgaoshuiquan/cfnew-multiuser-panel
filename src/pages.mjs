@@ -138,7 +138,7 @@ if(btn)btn.addEventListener('click',()=>{btn.textContent='换一张';load()});lo
 export function loginPage() {
   return authPage({
     title: '登录', sub: '使用你的账号进入面板。', endpoint: '/auth/login', redirect: '/',
-    body: field('用户名', 'name', { auto: 'username' }) + field('密码', 'password', { type: 'password', auto: 'current-password' }) + '<button class="btn primary block">登录</button><p class="alt">没有账号？<a href="/register">注册？</a></p>',
+    body: field('用户名', 'name', { auto: 'username' }) + field('密码', 'password', { type: 'password', auto: 'current-password' }) + '<button class="btn primary block">登录</button><p class="alt">没有账号？<a href="/register">用邀请码注册</a></p>',
   });
 }
 export function registerPage(needInvite) {
@@ -229,4 +229,29 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.que
 $('out').onclick=()=>fetch('/administrator/logout',{method:'POST'}).then(()=>location.href='/administrator');
 loadUsers();
 </script></body></html>`;
+}
+
+// ---- 用户面板页内嵌入的“当前账号”区域与按钮位置调整 ----
+export const userChromeCss = `<style id="cf-user-chrome">
+.uchip{margin-left:auto;display:flex;align-items:center;gap:12px;padding:6px 0;flex-wrap:nowrap}
+.uchip .uav{width:38px;height:38px;border-radius:50%;background:#0b7a75;color:#fff;display:grid;place-items:center;font-weight:650;font-size:16px;flex:none}
+.uchip .uinfo{display:flex;flex-direction:column;line-height:1.25;text-align:left;min-width:0}
+.uchip .uinfo b{font-size:15px;font-weight:650;max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uchip .uinfo small{font-size:12.5px;opacity:.7;white-space:nowrap}
+.uchip .ubtn{display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);background:color-mix(in srgb,currentColor 5%,transparent);color:inherit;font:inherit;font-size:14.5px;font-weight:500;text-decoration:none;cursor:pointer;white-space:nowrap}
+.uchip .ubtn:hover{background:color-mix(in srgb,currentColor 11%,transparent)}
+.uchip .ubtn.out{color:#c0392b;border-color:color-mix(in srgb,#c0392b 45%,transparent)}
+.dark .uchip .ubtn.out{color:#f07167}
+.cp-tabs,.cp-tabs-inner{height:auto!important;max-height:none!important;overflow:visible!important}
+.cp-tabs-inner{display:flex;align-items:center;flex-wrap:wrap}
+@media(max-width:640px){.uchip{width:100%;margin:6px 0 4px}.uchip .ubtn{padding:0 12px}.uchip .uinfo small{display:none}}
+#cpActionBar{left:auto!important;right:20px!important;bottom:20px!important;transform:none!important;width:auto!important;max-width:calc(100vw - 40px)!important;margin:0!important}
+#cpActionBar::before,#cpActionBar::after{content:none!important;display:none!important}
+#cpActionStatus{left:auto!important;right:20px!important;transform:none!important}
+</style>`;
+export function userChip(user) {
+  const left = user.expire ? Math.ceil((user.expire - Date.now()) / 86400000) : 0;
+  const info = user.expire ? '有效期至 ' + new Date(user.expire).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' }) + '（剩 ' + Math.max(left, 0) + ' 天）' : '长期有效';
+  const initial = esc([...user.name][0] || '?').toUpperCase();
+  return `<div class="uchip"><span class="uav" aria-hidden="true">${initial}</span><span class="uinfo"><b title="${esc(user.name)}">${esc(user.name)}</b><small>${esc(info)}</small></span><a class="ubtn" href="/account">我的账号</a><button type="button" class="ubtn out" onclick="fetch('/auth/logout',{method:'POST'}).then(()=>location.href='/login')">退出登录</button></div>`;
 }
