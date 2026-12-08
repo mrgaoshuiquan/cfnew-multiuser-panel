@@ -138,7 +138,7 @@ if(btn)btn.addEventListener('click',()=>{btn.textContent='换一张';load()});lo
 export function loginPage() {
   return authPage({
     title: '登录', sub: '使用你的账号进入面板。', endpoint: '/auth/login', redirect: '/',
-    body: field('用户名', 'name', { auto: 'username' }) + field('密码', 'password', { type: 'password', auto: 'current-password' }) + '<button class="btn primary block">登录</button><p class="alt">没有账号？<a href="/register">用邀请码注册</a></p>',
+    body: field('用户名', 'name', { auto: 'username' }) + field('密码', 'password', { type: 'password', auto: 'current-password' }) + '<button class="btn primary block">登录</button><p class="alt">没有账号？<a href="/register">注册？</a></p>',
   });
 }
 export function registerPage(needInvite) {
