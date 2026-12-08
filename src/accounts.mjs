@@ -125,13 +125,10 @@ export async function createUser({ name, password, inviteCode, admin = false, da
   if (!admin) {
     if (process.env.OPEN_REGISTRATION !== 'yes') {
       const code = String(inviteCode || '').trim();
-      if (!/^[A-Za-z0-9]{4,64}$/.test(code)) throw new AppError('邀请码无效');
+      if (!/^[A-Za-z0-9]{8,64}$/.test(code)) throw new AppError('邀请码无效');
       invite = await kvGet('invite:' + code);
-      // max=0 表示不限次数；老数据没有 max 字段时按一次性处理
-      const max = invite ? (invite.max === undefined ? 1 : invite.max) : 1;
-      const used = invite ? (invite.used ?? (invite.usedBy ? 1 : 0)) : 0;
-      if (!invite || (max > 0 && used >= max) || (invite.expire && invite.expire < Date.now())) throw new AppError('邀请码无效或已用完');
-      invite.code = code; invite.max = max; invite.used = used;
+      if (!invite || invite.usedBy || (invite.expire && invite.expire < Date.now())) throw new AppError('邀请码无效或已被使用');
+      invite.code = code;
     }
   }
   const uuid = randomUUID();
@@ -140,10 +137,7 @@ export async function createUser({ name, password, inviteCode, admin = false, da
   await kvPut('name:' + lname, uuid);
   await kvPut('user:' + uuid, user);
   await kvPut('th:' + trojanHash(uuid), uuid);
-  if (invite) {
-    const { code, ...rest } = invite;
-    await kvPut('invite:' + code, { ...rest, used: invite.used + 1, lastUsedBy: name, lastUsedAt: Date.now() });
-  }
+  if (invite) await kvPut('invite:' + invite.code, { ...invite, code: undefined, usedBy: name, usedAt: Date.now() });
   return user;
 }
 
@@ -222,22 +216,12 @@ export async function saveUserConfig(uuid, patch) {
 }
 
 // ---------- 邀请码 ----------
-export async function createInvites(count, days, note, max = 1, customCode = '') {
-  const limit = Math.floor(Number(max));
-  if (!Number.isFinite(limit) || limit < 0 || limit > 1000000) throw new AppError('可用次数无效（0 表示不限次数）');
-  const record = () => ({ created: Date.now(), days: Number(days) > 0 ? Number(days) : 0, note: String(note || '').slice(0, 60), max: limit, used: 0 });
-  const custom = String(customCode || '').trim();
-  if (custom) {   // 自定义邀请码，例如 VIP888
-    if (!/^[A-Za-z0-9]{4,64}$/.test(custom)) throw new AppError('自定义邀请码只能用字母和数字，4 到 64 位');
-    if (await kvGet('invite:' + custom)) throw new AppError('这个邀请码已存在');
-    await kvPut('invite:' + custom, record());
-    return [custom];
-  }
+export async function createInvites(count, days, note) {
   const n = Math.min(Math.max(Math.floor(Number(count) || 1), 1), 200);
   const out = [];
   for (let i = 0; i < n; i++) {
     const code = randomBytes(9).toString('base64url').replace(/[^A-Za-z0-9]/g, 'x').slice(0, 12);
-    await kvPut('invite:' + code, record());
+    await kvPut('invite:' + code, { created: Date.now(), days: Number(days) > 0 ? Number(days) : 0, note: String(note || '').slice(0, 60) });
     out.push(code);
   }
   return out;

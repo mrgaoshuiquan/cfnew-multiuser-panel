@@ -80,7 +80,7 @@ async function adminApi(request, path) {
     let m = path.match(/^users\/([0-9a-f-]{36})$/);
     if (m && request.method === 'POST') { const d = await body(request); return json({ success: true, user: await A.adminUpdate(m[1], String(d.action), d.value) }); }
     if (path === 'invites' && request.method === 'GET') return json({ success: true, invites: await A.listInvites() });
-    if (path === 'invites' && request.method === 'POST') { const d = await body(request); return json({ success: true, codes: await A.createInvites(d.count, d.days, d.note, d.max === undefined ? 1 : d.max, d.code) }); }
+    if (path === 'invites' && request.method === 'POST') { const d = await body(request); return json({ success: true, codes: await A.createInvites(d.count, d.days, d.note) }); }
     m = path.match(/^invites\/([A-Za-z0-9]+)$/);
     if (m && request.method === 'DELETE') { await A.deleteInvite(m[1]); return json({ success: true }); }
     return notFound();
