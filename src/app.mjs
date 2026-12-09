@@ -186,7 +186,7 @@ export async function handleApp(request) {
     if (!adminSession(request)) return notFound();
     const response = await handlePanel(request);
     if (!(response.headers.get('content-type') || '').includes('text/html')) return response;
-    let text = addClientIcons(await response.text()).replace('</head>', P.adminChromeCss + '</head>');
+    let text = addClientIcons(await response.text()).replace('</head>', P.adminChromeCss + '</head>').replace(/<title>[\s\S]*?<\/title>/, '<title>订阅中心(管理员)</title>');
     const slot = /(<nav class="cp-tabs"[^>]*>\s*<div class="cp-tabs-inner">[\s\S]*?)(<\/div>\s*<\/nav>)/;
     if (slot.test(text)) text = text.replace(slot, (_m, x, y) => x + P.adminChip + y);
     return new Response(text, { status: response.status, headers: response.headers });
