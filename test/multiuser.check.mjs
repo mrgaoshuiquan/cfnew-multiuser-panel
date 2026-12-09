@@ -64,4 +64,16 @@ for(const nm of ['vip_a','vip_b','vip_c']){r=await call('/auth/register',{method
 r=await call('/administrator/api/invites',{method:'POST',json:{code:'TWICE2',max:2},cookie:ac});
 for(const nm of ['tw_a','tw_b','tw_c']){r=await call('/auth/register',{method:'POST',json:{name:nm,password:'password1',password2:'password1',inviteCode:'TWICE2'},ip:'4.4.4.'+nm.charCodeAt(3)});ok('2-use invite '+nm+(nm==='tw_c'?' rejected':' ok'),nm==='tw_c'?r.status===400:r.status===200)}
 
+r=await call('/'+ADMIN,{cookie:ac});{const h=await r.text();ok('admin panel opens, action bar moved right',r.status===200&&h.includes('cf-admin-chrome')&&h.includes('返回管理后台'))}
+{const r1=await call('/auth/register',{method:'POST',json:{name:'acct1',password:'password1',password2:'password1',inviteCode:'VIP888'},ip:'8.8.1.1'});const c1=ck(r1);
+ let r2=await call('/account',{cookie:c1});const h=await r2.text();ok('account page shows info',r2.status===200&&h.includes('acct1')&&h.includes('/sub')&&h.includes('退出所有设备'));
+ r2=await call('/account');ok('account page needs login',r2.status===302);
+ r2=await call('/auth/logout-all',{method:'POST',cookie:c1});ok('logout-all ok',r2.status===200);
+ r2=await call('/account',{cookie:c1});ok('old session invalid after logout-all',r2.status===302);
+ const r3=await call('/auth/login',{method:'POST',json:{name:'acct1',password:'password1'},ip:'8.8.1.2'});const c3=ck(r3);ok('re-login works',r3.status===200);
+ r2=await call('/auth/password',{method:'POST',json:{oldPassword:'wrong',newPassword:'newpassw0rd'},cookie:c3,ip:'8.8.1.3'});ok('wrong old password rejected',r2.status===401);
+ r2=await call('/auth/password',{method:'POST',json:{oldPassword:'password1',newPassword:'newpassw0rd'},cookie:c3,ip:'8.8.1.3'});ok('password changed',r2.status===200);
+ r2=await call('/auth/login',{method:'POST',json:{name:'acct1',password:'newpassw0rd'},ip:'8.8.1.4'});ok('login with new password',r2.status===200);}
+
+r=await call('/icons/clash.png');ok('icon served',r.status===200&&r.headers.get('content-type')==='image/png');r=await call('/icons/../server.mjs');ok('icon path whitelist',r.status===404);r=await call('/icons/nope.png');ok('unknown icon 404',r.status===404);
 console.log(fails?'FAILED '+fails:'ALL PASSED');fake.close();process.exit(fails?1:0);

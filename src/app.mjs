@@ -3,11 +3,17 @@ import { readFile } from 'node:fs/promises';
 import { timingSafeEqual } from 'node:crypto';
 import * as A from './accounts.mjs';
 import * as P from './pages.mjs';
+import { addClientIcons } from './client-icons.mjs';
 
 const uuidRule = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const USER_TTL = 7 * 86400, ADMIN_TTL = 12 * 3600;
 const adminUuid = () => String(process.env.ADMIN_UUID || '').trim().toLowerCase();
 const logo = await readFile(new URL('./logo.svg', import.meta.url));
+// 客户端图标：src/icons 里的 PNG，按文件名白名单提供
+const iconFiles = new Map();
+for (const name of ['clash', 'stash', 'surge', 'sing-box', 'loon', 'quantumult-x', 'v2ray', 'v2rayng', 'nekoray', 'shadowrocket']) {
+  try { iconFiles.set(name, await readFile(new URL('./icons/' + name + '.png', import.meta.url))); } catch {}
+}
 const html = (body, status = 200, headers = {}) => new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', ...headers } });
 const json = (data, status = 200, headers = {}) => Response.json(data, { status, headers });
 const fail = error => json({ success: false, message: error instanceof A.AppError ? error.message : '服务暂时不可用，请稍后重试' }, error.status || 500);
@@ -147,6 +153,8 @@ async function adminRoutes(request, url) {
 export async function handleApp(request) {
   const url = new URL(request.url);
   const p = url.pathname;
+  const icon = p.match(/^\/icons\/([a-z0-9-]+)\.png$/);
+  if (icon) return iconFiles.has(icon[1]) ? new Response(iconFiles.get(icon[1]), { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' } }) : notFound();
   if (p === '/logo.svg') return new Response(logo, { headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=3600' } });
   if (p === '/health' || p.startsWith('/fonts/') || p.startsWith('/preferred/') || p === '/rules-license') return handlePanel(request);
   if (p === '/administrator' || p.startsWith('/administrator/')) return adminRoutes(request, url);
@@ -178,7 +186,7 @@ export async function handleApp(request) {
     if (!adminSession(request)) return notFound();
     const response = await handlePanel(request);
     if (!(response.headers.get('content-type') || '').includes('text/html')) return response;
-    let text = (await response.text()).replace('</head>', P.adminChromeCss + '</head>');
+    let text = addClientIcons(await response.text()).replace('</head>', P.adminChromeCss + '</head>');
     const slot = /(<nav class="cp-tabs"[^>]*>\s*<div class="cp-tabs-inner">[\s\S]*?)(<\/div>\s*<\/nav>)/;
     if (slot.test(text)) text = text.replace(slot, (_m, x, y) => x + P.adminChip + y);
     return new Response(text, { status: response.status, headers: response.headers });
@@ -188,7 +196,7 @@ export async function handleApp(request) {
   if (rest === '') {
     const response = await handlePanel(request);
     if (!(response.headers.get('content-type') || '').includes('text/html')) return response;
-    let text = await response.text();
+    let text = addClientIcons(await response.text());
     // 把“当前账号 / 账号管理 / 退出登录”放进页面顶部目录栏的右侧；页面结构变了找不到位置时，退回悬浮小条。
     const slot = /(<nav class="cp-tabs"[^>]*>\s*<div class="cp-tabs-inner">[\s\S]*?)(<\/div>\s*<\/nav>)/;
     text = text.replace('</head>', P.userChromeCss + '</head>');
