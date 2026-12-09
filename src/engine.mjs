@@ -1828,13 +1828,13 @@ async function 处理订阅值(请求241, 用户240 = null) {
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <title>${翻译值.title}</title>
-            <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Crect%20x%3D%22.75%22%20y%3D%22.75%22%20width%3D%2262.5%22%20height%3D%2262.5%22%20rx%3D%2214.5%22%20fill%3D%22%231d1d1f%22%20stroke%3D%22%233a3a3c%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M15%2022l11%2010-11%2010%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M33%2016.5v31%22%20stroke%3D%22%232997ff%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M40%2022l11%2010-11%2010%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+            <link rel="icon" type="image/svg+xml" href="/logo.svg">
 
     </head>
     <body class="cp-console">
         <header class="cp-header">
             <div class="cp-header-row">
-                <a class="cp-brand" href="#top"><svg class="cp-mark" viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.5" fill="#1d1d1f" stroke="#3a3a3c" stroke-width="1.5"/><path d="M15 22l11 10-11 10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 16.5v31" stroke="#2997ff" stroke-width="6" stroke-linecap="round"/><path d="M40 22l11 10-11 10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CFnew</span></a>
+                <a class="cp-brand" href="#top"><img class="cp-mark" src="/logo.svg" width="24" height="24" alt=""><span>CFnew</span></a>
                 <span class="cp-slash" aria-hidden="true">/</span>
                 <span id="cpWorkerHost" class="cp-host" title="Worker"></span>
                 <div class="cp-header-meta">
