@@ -5,7 +5,7 @@ const files = {
   'QUANTUMULT X': 'quantumult-x', 'V2RAY': 'v2ray', 'V2RAYNG': 'v2rayng', 'NEKORAY': 'nekoray', 'SHADOWROCKET': 'shadowrocket',
 };
 
-export const clientIconCss = '<style id="cf-client-icons">.client-btn.cf-has-ico{display:inline-flex;align-items:center;justify-content:center;gap:8px}.client-btn .cf-ico{width:22px;height:22px;border-radius:6px;object-fit:cover;flex:none}</style>';
+export const clientIconCss = '<style id="cf-client-icons">.client-btn.cf-has-ico{display:inline-flex;align-items:center;justify-content:flex-start;gap:10px;padding-left:28px!important}.client-btn .cf-ico{width:22px;height:22px;border-radius:6px;object-fit:cover;flex:none}</style>';
 
 // 给 class="client-btn" 的按钮加图标；按钮上已有的 emoji 会先去掉，找不到对应图标的按钮（如隐藏的家宽按钮）保持原样。
 export function addClientIcons(html) {
