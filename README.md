@@ -213,7 +213,7 @@ Vercel 需要从你自己的 GitHub 仓库部署。
 | `CF_ACCOUNT_ID` | ✅ | 第二步拿到的账户 ID。 |
 | `CF_KV_NAMESPACE_ID` | ✅ | 第二步拿到的 KV 命名空间 ID，必须与后端绑定的是**同一个**。 |
 | `CF_API_TOKEN` | ✅ | 第三步拿到的令牌（Workers KV Storage: Edit）。 |
-| `OPEN_REGISTRATION` | 可选 | 填 `yes` 开放注册（无需邀请码）。默认关闭。 |
+| `OPEN_REGISTRATION` | 可选 | 填 `yes` 开放注册（无需邀请码）建议关闭。默认关闭。 |
 | `CFNEW_MEMORY_KV` | ⚠️ 仅测试 | 使用内存 KV，**线上绝对不要设置**。 |
 | `CFNEW_ALLOW_PRIVATE` | ⚠️ 仅测试 | 允许访问内网地址，**线上绝对不要设置**。 |
 
